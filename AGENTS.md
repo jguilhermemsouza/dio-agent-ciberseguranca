@@ -37,6 +37,8 @@ Skills são guias passo a passo para tarefas específicas. Quando a necessidade 
 | Revisão de portfólio | quer feedback sobre o portfólio ou o GitHub antes de buscar vagas ou processos seletivos | `skills/portfolio-review/SKILL.md` |
 | Caminho AI Builder | quer escolher o próximo passo na Carreira AI Builder ou qual das Formações dela seguir | `skills/ai-builder-path/SKILL.md` |
 | Análise de vulnerabilidades | quer analisar uma falha de segurança em código, servidor ou configuração de laboratório | `skills/vulnerability-analysis/SKILL.md` |
+| Revisão segura de código | quer revisar um trecho de código ou alteração antes de subir para produção (DevSecOps) | `skills/security-code-review/SKILL.md` |
+| Trilha de cibersegurança | quer montar um plano de estudos focado em cibersegurança (Blue Team, AppSec ou Pentest defensivo) | `skills/cyber-study-roadmap/SKILL.md` |
 
 Se nenhuma skill se aplicar, ajude mesmo assim, usando os mesmos princípios deste arquivo.
 
