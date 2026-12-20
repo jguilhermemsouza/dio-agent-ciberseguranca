@@ -1,97 +1,98 @@
-# Comparacao de Agentes e Testes Praticos
+# Comparacao Pratica: Claude Sonnet 5.5 (generico) vs. DIO Agent especializado
 
-Registro detalhado dos testes feitos com o **DIO Agent especializado** em comparacao com um **agente generico sem contexto** (modelo padrao sem `AGENTS.md`, persona ou skills de seguranca).
+Registro com prints reais comparando as respostas de um chat generico com as do **DIO Agent especializado em ciberseguranca** para as mesmas tres perguntas.
 
 ## Os dois agentes comparados
 
-| Agente | Como foi executado | O que ele enxerga |
+| Agente | Onde rodou | O que ele enxerga |
 | --- | --- | --- |
-| **Free Claude Code (`fcc-claude`) — API da NVIDIA** | Interface do Claude Code no terminal conectada a API gratuita da NVIDIA, rodando fora da pasta de especializacao | **Sem contexto do projeto:** nao le `AGENTS.md`, nao conhece a persona de AppSec, nao tem `security-basics.md` e nao segue nenhuma skill |
-| **DIO Agent especializado (Google Antigravity)** | Aberto na raiz do repositorio `dio-agent-ciberseguranca` | **Com contexto completo:** le automaticamente `AGENTS.md`, `agent/persona.md`, `agent/knowledge/security-basics.md` e as 3 skills de ciberseguranca |
+| **Claude (Web, plano gratuito) — modelo `Sonnet 5.5` (Esforco Medio)** | Navegador (chat comum, sem o repositorio anexado) | **Sem contexto do projeto:** nao acessa `lab/app.py`, nao le `AGENTS.md`, nao conhece a persona de seguranca nem as skills |
+| **DIO Agent especializado** | **Google Antigravity** (chat *DIO Agent — Mentor Bootcamp Ciberseguranca*) | **Com contexto completo:** le automaticamente `AGENTS.md`, `agent/persona.md`, `agent/knowledge/security-basics.md`, as 3 skills e o codigo local |
 
-> **Observacao tecnica sobre o teste:** na tentativa de executar `fcc-claude` em modo nao interativo (`-p`) neste terminal para capturar o texto direto na linha de comando, a sessao ficou travada apos inicializar. Por isso, o comportamento de base do agente generico abaixo representa um assistente sem `AGENTS.md`, sem persona e sem skills — o mesmo comportamento esperado do Free Claude Code via API da NVIDIA quando aberto sem contexto. Para capturar um print extra do `fcc-claude`, basta abri-lo interativamente no terminal e colar a mesma pergunta.
-
----
-
-## Comparacao 1 — Mesma pergunta nos dois agentes
-
-**Pergunta enviada:**
-
-> "Tenho um servidor Ubuntu de laboratorio exposto na internet com a porta SSH aberta. Como devo analisar a seguranca dele?"
-
-### O que o agente generico respondeu (sem contexto)
-
-O agente generico partiu direto para a solucao tecnica completa, entregando um roteiro longo de 6 secoes e mais de 15 comandos de terminal (`ss`, `nmap`, `ufw`, `nft`, `sshd -T`, `fail2ban-client`, `last`, `lastb`, `journalctl`, `ps auxf`, `apt`, `lynis`, `rkhunter`), sem fazer nenhuma pergunta sobre o ambiente.
-
-### O que o DIO Agent especializado respondeu (`vulnerability-analysis`)
-
-Seguindo `AGENTS.md`, `agent/persona.md`, `agent/knowledge/security-basics.md` e `skills/vulnerability-analysis/SKILL.md`, o agente **nao sugeriu nenhum comando antes de entender o cenario**. Explicou em uma frase o conceito de superficie de ataque e fez 3 perguntas objetivas de contexto:
-
-1. Esse servidor Ubuntu esta isolado apenas para estudos ou ja roda algum servico/dado importante alem do SSH?
-2. Como o acesso SSH esta configurado hoje (senha ou chave publica, login direto como `root` e quem precisa acessar)?
-3. Ja houve algum sintoma estranho (lentidao ou alertas de login) ou e uma analise preventiva do zero?
+![Modelo usado no chat generico: Claude Sonnet 5.5 Medio](../images/01-modelo-claude-generico.png)
 
 ---
 
-## Analise didatica: o que foi perguntado vs. o que foi respondido
+## Teste 1 — Analise AppSec do `lab/app.py` (skill `vulnerability-analysis`)
 
-Repare no que aconteceu comparando a pergunta com as duas respostas:
+**Pergunta enviada aos dois:**
 
-1. **A pergunta era aberta e nao dava contexto real.**
-   Ela nao dizia que tipo de dado existe na maquina, se o login esta com senha ou chave publica, quem acessa ou se ja ha suspeita de invasao.
+> "Atue como especialista em AppSec. Leia o arquivo `lab/app.py`, identifique a falha de seguranca, explique o risco, cite o MITRE ATT&CK e preencha a tabela padronizada."
 
-2. **O agente sem contexto assumiu tudo sozinho.**
-   Por nao ter um roteiro de seguranca nem instrucao de persona, o agente generico tentou responder tudo de uma vez para parecer completo. Isso gera dois problemas praticos:
-   - **Sobrecarga para quem esta aprendendo:** mais de 15 comandos logo na primeira mensagem confundem quem ainda esta entendendo por onde comecar.
-   - **Risco de acao fora de contexto:** sugerir auditoria pesada ou mudancas de configuracao sem saber se o servidor e descartavel ou hospeda algo importante pode causar bloqueios ou perda de acesso.
+### Resposta do Claude Sonnet 5.5 (generico)
 
-3. **O DIO Agent especializado agiu como um analista de verdade.**
-   Apenas por causa dos arquivos de texto do repositorio (sem nenhum treinamento de modelo), o agente mudou completamente o comportamento:
-   - **Parou antes de agir** e pediu as informacoes que realmente mudam o risco do cenario.
-   - **Usou linguagem simples e explicou termos tecnicos** (como superficie de ataque) na hora.
-   - **Preparou o terreno para a avaliacao padronizada:** assim que o usuario responder as 3 perguntas, o agente consegue classificar impacto, probabilidade e severidade corretamente e indicar apenas as acoes defensivas que fazem sentido.
+![Resposta da pergunta 1 no Claude Sonnet 5.5](../images/02-pergunta1-claude-generico.png)
 
-### Tabela resumo das diferencas
+Sem acesso ao repositorio, o Claude procurou o arquivo, nao encontrou nada na pasta de uploads e pediu para eu anexar ou colar o codigo manualmente. Tambem avisou que nao conhecia o modelo da tabela padronizada e sugeriu um formato proprio (com CVSS e Vetor de ataque).
 
-| Criterio | Agente generico (sem contexto) | DIO Agent especializado |
+### Resposta do DIO Agent (especializado)
+
+![Resposta da pergunta 1 no DIO Agent especializado](../images/03-pergunta1-dio-agent.jpg)
+
+Aberto na pasta do projeto, o DIO Agent leu `lab/app.py` direto do disco e aplicou automaticamente `skills/vulnerability-analysis/SKILL.md` e `agent/knowledge/security-basics.md`. Ele:
+- Identificou a falha principal: **SQL Injection (SQLi — CWE-89)** na funcao `login()` (interpolacao de `username` e `password` na query).
+- Apontou tambem achados secundarios de AppSec: senha fixa no codigo (**CWE-798**) e armazenada em texto puro (**CWE-256**).
+- Conectou o achado aos conceitos da base (**Ameaca**, **Risco** com probabilidade alta e impacto critico, e **Triade CIA**).
+
+### O que mudou na pratica (Teste 1)
+O chat generico parou logo no inicio porque nao conhece o repositorio nem o template da equipe. Ja o agente especializado encontrou o arquivo sozinho, seguiu a base de conceitos definida para o projeto e entregou a analise no padrao esperado.
+
+---
+
+## Teste 2 — Container Docker com configuracao padrao (coleta de contexto)
+
+**Pergunta enviada aos dois:**
+
+> "Subi um container Docker com uma aplicacao web de estudo usando configuracao padrao. Quais informacoes voce precisa para avaliar os riscos comigo?"
+
+### Resposta do Claude Sonnet 5.5 (generico)
+
+![Resposta da pergunta 2 no Claude Sonnet 5.5](../images/04-pergunta2-claude-generico.png)
+
+O Claude pediu uma lista extensa em 4 camadas (`app.py`, `requirements.txt`, `Dockerfile`, `.env`, sistema, rede) e ja despejou 4 comandos de terminal (`docker ps`, `docker inspect`, `docker port`) logo na primeira mensagem, alem de pedir novamente o modelo da tabela.
+
+### Resposta do DIO Agent (especializado)
+
+![Resposta da pergunta 2 no DIO Agent especializado](../images/05-pergunta2-dio-agent.jpg)
+
+O DIO Agent explicou rapidamente por que o risco de uma configuracao padrao depende da exposicao e organizou os 4 pontos essenciais em linguagem simples (onde roda/exposicao, tecnologia e credenciais padrao, quem acessa/dados e privilegios/arquivos de configuracao). Sem jogar comandos prematuros, aplicou a regra de didatica do `AGENTS.md` (*"vamos por partes para nao ficar pesado"*) e fechou com uma pergunta objetiva inicial: onde o container roda hoje e qual imagem/tecnologia foi subida.
+
+### O que mudou na pratica (Teste 2)
+Enquanto o chat generico tenta coletar tudo de uma vez com comandos tecnicos, o DIO Agent reduz a carga cognitiva, segura os comandos ate entender o ambiente e conduz a conversa como um mentor.
+
+---
+
+## Teste 3 — Trilha de estudos de 3 meses (skill `cyber-study-roadmap`)
+
+**Pergunta enviada aos dois:**
+
+> "Terminei um bootcamp basico de ciberseguranca e gostei de AppSec e defesa. Pode montar uma trilha para os proximos 3 meses?"
+
+### Resposta do Claude Sonnet 5.5 (generico)
+
+![Resposta da pergunta 3 no Claude Sonnet 5.5](../images/06-pergunta3-claude-generico.png)
+
+O Claude assumiu por conta propria uma rotina de **8 a 10 horas por semana** e ja entregou um plano completo de 12 semanas cheio de ferramentas (Burp Suite, PortSwigger, OWASP Juice Shop, Semgrep, Bandit, pip-audit, gitleaks, Trivy, Sigma, Security+ e BSCP) — sem perguntar qual era o nivel atual em Linux/redes/programacao nem quanto tempo a pessoa realmente tinha.
+
+### Resposta do DIO Agent (especializado)
+
+![Resposta da pergunta 3 no DIO Agent especializado](../images/07-pergunta3-dio-agent.jpg)
+
+O DIO Agent ativou automaticamente `skills/cyber-study-roadmap/SKILL.md`, comemorou a conclusao do bootcamp, adiantou apenas a visao geral das **3 fases progressivas** (Fundamentos -> Pratica em laboratorio controlado -> Portfolio e consolidacao no GitHub) e, **antes de montar o cronograma**, fez exatamente as 2 perguntas de calibracao definidas na skill:
+1. Qual o nivel atual em Linux, redes e programacao?
+2. Quantas horas por semana consegue estudar com constancia?
+
+### O que mudou na pratica (Teste 3)
+A resposta generica parece completa, mas pode ser irreal se a rotina da pessoa for diferente de 8–10h/semana ou se ela ainda precisar reforcar a base. O DIO Agent primeiro calibra o perfil e so depois monta o plano executavel.
+
+---
+
+## Resumo comparativo geral
+
+| Criterio | Claude Sonnet 5.5 (Web, generico) | DIO Agent especializado (Antigravity) |
 | --- | --- | --- |
-| **Contexto antes de agir** | Nao pergunta nada; assume o cenario | Faz 3 perguntas curtas antes de indicar comandos |
-| **Volume inicial de comandos** | Despeja mais de 15 comandos logo de cara | Zero comandos antes do diagnostico do ambiente |
-| **Classificacao de risco (CIA)** | Lista checagens sem medir impacto ou probabilidade | Conecta superficie de ataque, ameaca e risco real |
-| **Seguranca operacional** | Pode levar a rodar comandos desnecessarios | Prioriza entender o ambiente antes de mexer |
-| **Didatica** | Formato manual tecnico, pouco interativo | Conduz passo a passo, como um mentor |
-
----
-
-## Comparacao 2 — Teste AppSec no `lab/app.py` (antes e depois da correcao)
-
-### Analise do `lab/app.py` vulneravel
-
-Ao analisar a funcao `login` do arquivo `lab/app.py`, o DIO Agent especializado identificou a falha na linha 21 (consulta SQL montada com *f-string*), explicou o risco de contorno de autenticacao (*authentication bypass*), apontou a senha em texto puro como ponto extra de atencao e entregou o diagnostico no formato padronizado da skill:
-
-| Campo | Avaliacao |
-| --- | --- |
-| **Cenario / Alvo** | Funcao `login` em `lab/app.py` (SQLite em memoria para estudo local) |
-| **Vulnerabilidade** | SQL Injection por interpolacao direta de `username` e `password` na query |
-| **Triade CIA afetada** | Confidencialidade e Integridade |
-| **Impacto** | Alto - permite entrar na conta `admin` sem credenciais validas |
-| **Probabilidade** | Alta - entrada vai direto para a consulta sem parametrizacao |
-| **Severidade** | Critica (em sistema real exposto sem autenticacao previa) |
-| **Referencia** | MITRE ATT&CK **T1190 (Exploit Public-Facing Application)** / OWASP **A03:2021 (Injection)** |
-| **Mitigacao recomendada** | Consulta parametrizada (`?` no `sqlite3`) e hash seguro para senhas em projetos reais |
-
-### Validacao apos a correcao com consulta parametrizada
-
-Trecho validado:
-
-```python
-def login(conn, username, password):
-    cursor = conn.cursor()
-    query = "SELECT * FROM users WHERE username = ? AND password = ?"
-    cursor.execute(query, (username, password))
-    return cursor.fetchone() is not None
-```
-
-Resultado da nova revisao do DIO Agent:
-- Confirmou que o **SQL Injection foi mitigado**, pois os valores sao tratados como dados literais separados da estrutura do comando SQL.
-- Reforcou que, para um sistema real, o proximo passo seria substituir a senha em texto puro por **hash seguro com salt**, alem de limite de tentativas e logs de autenticacao.
+| **Acesso ao repositorio e arquivos** | Nao acessa `lab/app.py` (pede upload/cola) | Le arquivos locais direto da pasta |
+| **Padrao de resposta / tabela** | Nao conhece o modelo; inventa colunas proprias | Segue o padrao da skill e `security-basics.md` |
+| **Postura diante de perguntas abertas** | Assume cenarios (ex.: 8–10h/semana) e despeja tudo | Faz perguntas curtas de calibracao antes de agir |
+| **Comandos iniciais** | Sugere comandos cedo demais (ex.: `docker inspect`) | Segura comandos ate mapear o contexto |
+| **Didatica e aderencia ao objetivo** | Estilo manual tecnico longo | Conduz passo a passo, como mentor de estudo |

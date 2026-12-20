@@ -6,7 +6,7 @@ O projeto mostra como especializar um agente de IA apenas com arquivos de instru
 
 ## Especializacao adicionada e por que
 
-Um chat generico costuma responder direto com comandos ou codigo antes mesmo de saber qual e o ambiente. Na pratica de seguranca, isso pode gerar recomendacoes erradas ou fora de contexto.
+Um chat generico costuma responder direto com comandos, listas longas ou planos completos antes mesmo de saber qual e o ambiente ou o nivel da pessoa. Na pratica de seguranca, isso gera sobrecarga e recomendacoes fora de contexto.
 
 Com esta especializacao, o agente passa a:
 
@@ -32,51 +32,37 @@ Todas as tres skills seguem o formato aberto com `SKILL.md` (contendo `name` e `
 - **Por que foi escolhida:** quem termina um bootcamp costuma ficar perdido com a quantidade de areas (redes, Linux, AppSec, SOC, Pentest defensivo). Essa skill ajuda a organizar os proximos passos sem pular fundamentos.
 - **Funcionalidades:** mapeia area de interesse, nivel e tempo semanal, monta a trilha em 3 fases (fundamentos, pratica em laboratorio isolado e portfolio no GitHub) e sugere metas semanais realistas.
 
-## Comparacao: Free Claude Code (API da NVIDIA, sem contexto) vs. DIO Agent especializado
+## Comparacao real: Claude Sonnet 5.5 (generico) vs. DIO Agent especializado
 
-Para mostrar na pratica o efeito dos arquivos de especializacao, comparei o comportamento de dois agentes diante da mesma pergunta:
+Fiz as mesmas 3 perguntas em dois ambientes diferentes:
 
-> *"Tenho um servidor Ubuntu de laboratorio exposto na internet com a porta SSH aberta. Como devo analisar a seguranca dele?"*
+- **Chat generico:** **Claude (Web, plano gratuito) — modelo `Sonnet 5.5` (Esforco Medio)**, sem o repositorio anexado e sem `AGENTS.md`, persona ou skills.
+- **DIO Agent especializado:** chat *DIO Agent — Mentor Bootcamp Ciberseguranca* no **Google Antigravity**, com o workspace aberto na raiz deste repositorio.
 
-### Quem e cada agente?
-- **Free Claude Code (`fcc-claude` — API da NVIDIA):** e a interface do Claude Code no terminal conectada a API gratuita da NVIDIA. Quando aberto fora da pasta de especializacao, ele roda **sem contexto** — nao le `AGENTS.md`, nao conhece a persona de seguranca, nao consulta `security-basics.md` e nao segue nenhuma skill.
-- **DIO Agent especializado (Google Antigravity):** aberto na raiz deste repositorio, ele carrega automaticamente `AGENTS.md`, `agent/persona.md`, `agent/knowledge/security-basics.md` e as 3 skills de ciberseguranca.
+![Modelo usado no chat generico: Claude Sonnet 5.5 Medio](images/01-modelo-claude-generico.png)
 
-### Tabela comparativa
+### Resumo dos 3 testes lado a lado
 
-| Criterio | Free Claude Code / generico (sem contexto) | DIO Agent especializado |
-| --- | --- | --- |
-| **Contexto antes de agir** | Nao pergunta nada; assume o cenario | Faz 3 perguntas curtas antes de indicar comandos |
-| **Volume inicial de comandos** | Despeja mais de 15 comandos logo de cara | Zero comandos antes do diagnostico do ambiente |
-| **Classificacao de risco (CIA)** | Lista checagens sem medir impacto ou probabilidade | Conecta superficie de ataque, ameaca e risco real |
-| **Seguranca operacional** | Pode levar a rodar comandos desnecessarios | Prioriza entender o ambiente antes de mexer |
-| **Didatica** | Formato manual tecnico, pouco interativo | Conduz passo a passo, como um mentor |
+| Teste | Prompt enviado | Claude Sonnet 5.5 (generico) | DIO Agent especializado |
+| --- | --- | --- | --- |
+| **1. AppSec (`lab/app.py`)** | Analisar `lab/app.py`, explicar risco, MITRE ATT&CK e tabela padronizada | Nao achou o arquivo nem conhece o modelo da tabela; pediu upload/cola e inventou colunas proprias | Leu `lab/app.py`, achou **SQLi (CWE-89)** + **CWE-798** e **CWE-256**, aplicou a base de risco/CIA e o fluxo da skill |
+| **2. Docker padrao** | Quais informacoes precisa para avaliar riscos do container? | Pediu 4 camadas de uma vez, jogou 4 comandos (`docker ps`, `inspect`, `port`) e pediu a tabela | Explicou o motivo do contexto, listou 4 pontos sem comandos prematuros e puxou 1 pergunta inicial simples |
+| **3. Trilha de 3 meses** | Montar trilha de 3 meses para AppSec e defesa | Assumiu 8–10h/semana sozinho e despejou plano inteiro de 12 semanas | Ativou `cyber-study-roadmap`, mostrou as 3 fases e fez 2 perguntas de calibracao (nivel e horas/semana) antes de montar |
 
-### O que foi perguntado vs. o que foi respondido
-
-A pergunta enviada nao informava quais servicos rodavam no Ubuntu, se o login SSH era por senha ou chave publica, nem se ja havia suspeita de invasao. Mesmo assim, um agente sem contexto tenta responder tudo de uma vez com dezenas de comandos — o que sobrecarrega quem esta aprendendo e ignora o risco real do ambiente. Ja o DIO Agent especializado segurou os comandos, explicou o conceito de superficie de ataque e fez 3 perguntas objetivas antes de propor qualquer acao.
-
-No teste AppSec com `lab/app.py`, o agente especializado identificou o **SQL Injection** na linha 21, citou **MITRE ATT&CK T1190** e **OWASP A03:2021**, classificou a severidade como **Critica** na tabela padronizada e, apos a troca para consulta parametrizada (`?` no `sqlite3`), validou a mitigacao e apontou o uso de hash com salt como proximo passo em sistema real.
-
-A analise completa (incluindo a nota tecnica sobre a execucao do `fcc-claude` no terminal) esta em [docs/comparacao-agentes.md](docs/comparacao-agentes.md).
+Todos os 7 prints lado a lado e a analise didatica detalhada de cada pergunta estao em [docs/comparacao-agentes.md](docs/comparacao-agentes.md).
 
 ## Repertorio de perguntas para usar no DIO Agent
 
-Exemplos prontos para testar e praticar com o agente no dia a dia:
-
-### Analise de vulnerabilidades (`vulnerability-analysis`)
-- "Atue como especialista em AppSec. Leia o arquivo `lab/app.py`, identifique a falha de seguranca, explique o risco, cite o MITRE ATT&CK e preencha a tabela padronizada."
-- "Tenho um servidor Ubuntu de laboratorio exposto na internet com a porta SSH aberta. Como devo analisar a seguranca dele?"
-- "Subi um container Docker com uma aplicacao web de estudo usando configuracao padrao. Quais informacoes voce precisa para avaliar os riscos comigo?"
-
-### Revisao segura de codigo (`security-code-review`)
-- "Revise esta funcao de login antes de eu subir para o GitHub usando o checklist de seguranca."
-- "Apliquei consultas parametrizadas no meu script. Reavalie o trecho e me diga se o parecer mudou para Aprovado."
-- "Esse script Python le parametros do usuario para salvar arquivos. Pode checar se ha riscos antes de eu publicar?"
-
-### Trilha de estudos (`cyber-study-roadmap`)
-- "Terminei um bootcamp basico de ciberseguranca e gostei de AppSec e defesa. Pode montar uma trilha para os proximos 3 meses?"
-- "Tenho 5 horas por semana e ja conheco o basico de Linux. Quero evoluir para Blue Team / SOC sem pular fundamentos."
+- **Analise de vulnerabilidades (`vulnerability-analysis`):**
+  - "Atue como especialista em AppSec. Leia o arquivo `lab/app.py`, identifique a falha de seguranca, explique o risco, cite o MITRE ATT&CK e preencha a tabela padronizada."
+  - "Subi um container Docker com uma aplicacao web de estudo usando configuracao padrao. Quais informacoes voce precisa para avaliar os riscos comigo?"
+  - "Tenho um servidor Ubuntu de laboratorio exposto na internet com a porta SSH aberta. Como devo analisar a seguranca dele?"
+- **Revisao segura de codigo (`security-code-review`):**
+  - "Revise esta funcao de login antes de eu subir para o GitHub usando o checklist de seguranca."
+  - "Apliquei consultas parametrizadas no meu script. Reavalie o trecho e me diga se o parecer mudou para Aprovado."
+- **Trilha de estudos (`cyber-study-roadmap`):**
+  - "Terminei um bootcamp basico de ciberseguranca e gostei de AppSec e defesa. Pode montar uma trilha para os proximos 3 meses?"
+  - "Tenho 5 horas por semana e ja conheco o basico de Linux. Quero evoluir para Blue Team / SOC sem pular fundamentos."
 
 ## Arquivos criados ou alterados
 
@@ -87,8 +73,8 @@ Exemplos prontos para testar e praticar com o agente no dia a dia:
 - `agent/persona.md`: adicao da secao **Atuacao em ciberseguranca**, definindo a postura de mentor de AppSec e defesa.
 - `AGENTS.md`: registro de `security-basics.md` na base de conhecimento e inclusao das 3 novas skills na tabela de skills.
 - `lab/app.py`: exemplo simples de login em SQLite criado apenas para testar a analise de codigo vulneravel (SQL Injection) e a validacao apos correcao.
-- `docs/comparacao-agentes.md`: registro completo da comparacao entre agente generico (`fcc-claude` / sem contexto) e DIO Agent especializado, alem do teste antes/depois no `lab/app.py`.
-- `images/`: pasta reservada para prints adicionais capturados pelo usuario.
+- `docs/comparacao-agentes.md`: comparacao completa dos 3 testes entre Claude Sonnet 5.5 (generico) e DIO Agent especializado.
+- `images/`: os 7 prints reais usados na comparacao (`01-modelo-claude-generico.png` a `07-pergunta3-dio-agent.jpg`).
 
 ## Melhoria escolhida
 
@@ -133,4 +119,11 @@ dio-agent-ciberseguranca/
 ├── lab/
 │   └── app.py
 └── images/
+    ├── 01-modelo-claude-generico.png
+    ├── 02-pergunta1-claude-generico.png
+    ├── 03-pergunta1-dio-agent.jpg
+    ├── 04-pergunta2-claude-generico.png
+    ├── 05-pergunta2-dio-agent.jpg
+    ├── 06-pergunta3-claude-generico.png
+    └── 07-pergunta3-dio-agent.jpg
 ```
